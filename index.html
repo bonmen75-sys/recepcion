@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<!--
+  Recepción Nutricional — versión celular (web instalable).
+  © Bonmen Systems. Propiedad de Bonmen Systems. Todos los derechos reservados.
+  Queda prohibida su copia, modificación, distribución o uso sin autorización por escrito de Bonmen Systems.
+  Contacto: julio@bonmensystems.com · 81 1682 5530
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E3B2F">
+<meta name="author" content="Bonmen Systems">
+<meta name="copyright" content="Bonmen Systems">
+<meta name="robots" content="noindex, nofollow">
+<title>Recepción Nutricional</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  :root { --c1:#1E3B2F; --c2:#9CC8A8; --acc:#2E7D5B; --bg:#ECEFE8; --card:#fff; --ink:#16202B; --muted:#4F5D52;
+          --line:#CFD8CC; --red:#B42318; --redS:#FEE4E2; --amb:#8A5A00; --ambS:#FEF3C7; --grn:#1E7B4A; --grnS:#DCFCE7;
+          --accS:#DDF0E4; --gris:#EBEFE7; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--c1); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  header h1 { font-size:18px; margin:0; } header small { opacity:.85; }
+  main { padding:12px 12px calc(84px + env(safe-area-inset-bottom)); max-width:780px; margin:0 auto; }
+  nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:6;
+        padding-bottom:env(safe-area-inset-bottom); }
+  nav button { flex:1; border:0; background:none; padding:8px 2px 9px; font-size:11px; color:var(--muted); }
+  nav button b { display:block; font-size:21px; line-height:1.1; }
+  nav button.activo { color:var(--acc); font-weight:700; }
+  nav .globo { background:var(--red); color:#fff; border-radius:9px; font-size:10px; padding:0 5px; margin-left:2px; }
+  .tarjeta { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .entre { justify-content:space-between; }
+  .hora { font-weight:800; font-size:20px; min-width:58px; }
+  .nombre { font-weight:700; font-size:16px; }
+  .gris { color:var(--muted); font-size:13px; }
+  .chip { display:inline-block; border-radius:10px; padding:1px 8px; font-size:12px; font-weight:700; }
+  .c-Agendada { color:var(--amb); background:var(--ambS); } .c-Confirmada { color:var(--acc); background:var(--accS); }
+  .c-Llegó { color:var(--grn); background:var(--grnS); } .c-Atendida { color:var(--muted); background:var(--gris); }
+  .c-Cancelada, .c-No { color:var(--red); background:var(--redS); }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:9px 12px; font:inherit;
+         font-size:14px; font-weight:700; cursor:pointer; }
+  .btn.pri { background:var(--acc); border-color:var(--acc); color:#fff; } .btn.ok { background:var(--grn); border-color:var(--grn); color:#fff; }
+  .btn.peligro { color:var(--red); } .btn.ancho { width:100%; margin-top:8px; padding:12px; font-size:15px; }
+  .btn:disabled { opacity:.45; }
+  .acciones { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; } .acciones .btn { flex:1; min-width:84px; } .acciones .btn.mas { flex:0 0 48px; min-width:48px; }
+  .resumen { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+  .resumen div { background:#fff; border:1px solid var(--line); border-radius:12px; text-align:center; padding:8px 2px; }
+  .resumen b { display:block; font-size:20px; } .resumen span { font-size:11px; color:var(--muted); }
+  .dia { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .dia h2 { flex:1; margin:0; font-size:17px; text-align:center; }
+  input, select, textarea { width:100%; font:inherit; padding:10px 11px; border:1px solid #8FA08C; border-radius:10px; background:#fff; color:var(--ink); }
+  label { display:block; font-size:13px; font-weight:700; color:var(--muted); margin:10px 0 4px; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .vacio { text-align:center; color:var(--muted); padding:30px 10px; }
+  .aviso { background:var(--ambS); color:var(--amb); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .error { background:var(--redS); color:var(--red); }
+  #capa { position:fixed; inset:0; background:rgba(10,20,15,.45); z-index:20; display:none; align-items:flex-end; justify-content:center; }
+  #hoja { background:#fff; width:100%; max-width:620px; max-height:92vh; overflow:auto; border-radius:18px 18px 0 0;
+          padding:16px 16px calc(18px + env(safe-area-inset-bottom)); }
+  #hoja h3 { margin:0 0 6px; font-size:18px; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); top:calc(70px + env(safe-area-inset-top)); background:var(--ink);
+           color:#fff; padding:10px 16px; border-radius:12px; z-index:30; display:none; max-width:90%; font-size:14px; }
+  .lista-p { max-height:240px; overflow:auto; border:1px solid var(--line); border-radius:10px; margin-top:6px; }
+  .lista-p div { padding:9px 11px; border-bottom:1px solid var(--gris); cursor:pointer; } .lista-p div.sel { background:var(--accS); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:5px 0; border-bottom:1px solid var(--gris); }
+  td.der { text-align:right; font-weight:700; }
+  .pie { text-align:center; color:var(--muted); font-size:11px; margin:18px 0 6px; }
+  #recibo { display:none; }
+  .rec { border:2px solid var(--c1); border-radius:10px; padding:18px; background:#fff; }
+  .rec h2 { margin:0; color:var(--c1); } .rec .folio { float:right; font-weight:800; color:var(--red); }
+  .rec .linea { border-bottom:1px solid #999; padding:6px 0; margin:6px 0; }
+  .rec .firma { margin-top:44px; border-top:1px solid #333; width:60%; margin-left:20%; text-align:center; font-size:13px; padding-top:4px; }
+  .sello { color:var(--red); border:3px solid var(--red); display:inline-block; padding:2px 10px; font-weight:900; transform:rotate(-8deg); }
+  @media print {
+    body > *:not(#recibo) { display:none !important; } #recibo { display:block !important; padding:0; }
+    #recibo .noimp { display:none !important; } .rec { border-color:#000; }
+  }
+  @media (min-width:700px) { #capa { align-items:center; } #hoja { border-radius:18px; } }
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Recepción Nutricional</h1><small id="subtitulo">Bonmen Systems</small></header>
+<main id="vista"></main>
+<nav id="menu">
+  <button data-v="hoy" class="activo"><b>📅</b>Hoy</button>
+  <button data-v="pacientes"><b>👥</b>Pacientes</button>
+  <button data-v="cobros"><b>💵</b>Cobros</button>
+  <button data-v="enviar"><b>📤</b>Enviar<span id="globo"></span></button>
+  <button data-v="ajustes"><b>⚙️</b>Ajustes</button>
+</nav>
+<div id="capa"><div id="hoja"></div></div>
+<div id="toast"></div>
+<div id="recibo"></div>
+
+<script src="nucleo.js"></script>
+<script>
+/* © Bonmen Systems. Propiedad de Bonmen Systems; prohibida su copia o modificación sin autorización. */
+"use strict";
+const N = window.Nucleo;
+const LLAVE = "bonmen_recepcion_nutricional_v1";
+let est, vista = "hoy", dia = N.hoy(), diaCobros = N.hoy();
+
+// ------------------------------------------------------------------ guardar en el celular
+function cargar() {
+  try { est = JSON.parse(localStorage.getItem(LLAVE) || "null"); } catch (e) { est = null; }
+  if (!est || !est.dev) est = N.estadoNuevo("Recepción");
+  est.mapa = est.mapa || {}; est.archivo = est.archivo || [];
+}
+function guardar() {
+  try { localStorage.setItem(LLAVE, JSON.stringify(est)); }
+  catch (e) { alerta("No se pudo guardar en el celular: " + e.message); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+// ------------------------------------------------------------------ utilidades de pantalla
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2800); }
+function alerta(t) { window.alert(t); }
+function abrir(html) { $("#hoja").innerHTML = html; $("#capa").style.display = "flex"; $("#hoja").scrollTop = 0; }
+function cerrar() { $("#capa").style.display = "none"; $("#hoja").innerHTML = ""; }
+$("#capa").addEventListener("click", e => { if (e.target.id === "capa") cerrar(); });
+function intentar(fn) { try { fn(); guardar(); return true; } catch (e) { alerta(e.message); return false; } }
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function diaLargo(iso) { const d = new Date(iso + "T12:00:00"); const t = `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; return t[0].toUpperCase() + t.slice(1); }
+function edad(fn) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fn || ""); if (!m) return ""; const h = new Date(); let a = h.getFullYear() - +m[3]; if (h.getMonth() + 1 < +m[2] || (h.getMonth() + 1 === +m[2] && h.getDate() < +m[1])) a--; return a + " años"; }
+function minutosDesde(hhmm) { const [h, m] = hhmm.split(":").map(Number); const d = new Date(); return (d.getHours() * 60 + d.getMinutes()) - (h * 60 + m); }
+function hoja() { return est.hoja || {}; }
+function formas() { return hoja().fp || N.FORMAS_PAGO; }
+function motivos() { return hoja().mo || N.MOTIVOS; }
+function tarifas() { return hoja().ta || []; }
+function colores() {
+  const nu = hoja().nu || {};
+  if (nu.c1) { document.documentElement.style.setProperty("--c1", nu.c1); document.querySelector("meta[name=theme-color]").content = nu.c1; }
+  $("#titulo").textContent = nu.n ? nu.n : "Recepción Nutricional";
+  $("#subtitulo").textContent = (est.nombre || "Recepción") + " · Recepción Nutricional";
+}
+function opciones(lista, sel) { return lista.map(x => `<option${x === sel ? " selected" : ""}>${esc(x)}</option>`).join(""); }
+
+// ------------------------------------------------------------------ abrir con el enlace del nutriólogo
+async function hojaDelEnlace(texto, avisar) {
+  try {
+    const h = await N.leerHoja(texto);
+    const ant = hoja();
+    if (ant.nu && h.nu && ant.nu.n && h.nu.n && ant.nu.n !== h.nu.n && N.pendientes(est).length &&
+        !confirm(`Esta hoja es de «${h.nu.n}» y tiene movimientos sin mandar a «${ant.nu.n}». ¿Cargarla de todos modos?`)) return;
+    N.cargarHoja(est, h); guardar(); colores();
+    dia = N.hoy(); vista = "hoy"; pintar();
+    toast(`✔ Hoja cargada: ${(h.ci || []).length} cita(s) del ${N.fechaMx(h.de)} al ${N.fechaMx(h.a)}`);
+  } catch (e) { if (avisar !== false) alerta(e.message); }
+}
+
+// ------------------------------------------------------------------ HOY
+function pintarHoy() {
+  const lista = N.citasDelDia(est, dia);
+  const [de, a] = [hoja().de, hoja().a];
+  const llegaron = lista.filter(c => ["Llegó", "Atendida"].includes(c.estado)).length;
+  const espera = lista.filter(c => c.estado === "Llegó").length;
+  const [, total] = N.corte(est, dia);
+  let h = `<div class="dia"><button class="btn" onclick="moverDia(-1)">◀</button><h2>${diaLargo(dia)}</h2>
+           <button class="btn" onclick="moverDia(1)">▶</button></div>`;
+  if (!est.hoja) h += `<div class="aviso">Todavía no hay hoja del día. Abra el enlace que le manda el nutriólogo desde
+       Consultorio Nutricional → Recepción (o péguelo en «Enviar»).</div>`;
+  else if (dia < de || dia > a) h += `<div class="aviso">La hoja cargada es del ${N.fechaMx(de)} al ${N.fechaMx(a)}.
+       Para este día sólo se ven las citas que agendó aquí.</div>`;
+  if (dia !== N.hoy()) h += `<button class="btn ancho" onclick="dia=N.hoy();pintar()">Ir a hoy</button><br><br>`;
+  h += `<div class="resumen"><div><b>${lista.filter(c => !["Cancelada"].includes(c.estado)).length}</b><span>citas</span></div>
+        <div><b>${llegaron}</b><span>llegaron</span></div><div><b>${espera}</b><span>en espera</span></div>
+        <div><b>${N.dinero(total).replace(".00", "")}</b><span>cobrado</span></div></div>`;
+  if (!lista.length) h += `<div class="vacio">Sin citas este día.</div>`;
+  for (const c of lista) {
+    const p = c.paciente, est2 = c.estado.split(" ")[0];
+    const espera = c.estado === "Llegó" && c.llegada && dia === N.hoy() ? ` · ⏱ ${Math.max(0, minutosDesde(c.llegada))} min en espera` : "";
+    h += `<div class="tarjeta"><div class="fila"><span class="hora">${c.fh.slice(11)}</span>
+      <div style="flex:1"><div class="nombre">${esc(p.nombre)}${p.nuevo ? " 🆕" : ""}</div>
+      <div class="gris">${esc(c.motivo || "")} · ${c.dur} min${p.folio ? " · Exp. " + esc(p.folio) : ""}${c.llegada ? " · llegó " + c.llegada : ""}${espera}</div></div>
+      <span class="chip c-${est2}">${esc(c.estado)}</span></div>
+      <div class="gris">${c.medido ? "⚖️ Medido " : ""}${c.cobrado ? "💵 Cobrado" : ""}</div>
+      <div class="acciones">
+        ${["Agendada", "Confirmada"].includes(c.estado) ? `<button class="btn ok" onclick="estadoCita('${c.uid}','Llegó')">✔ Llegó</button>` : ""}
+        <button class="btn" onclick="medir('${esc(c.p)}')">⚖️ Medir</button>
+        <button class="btn" onclick="cobrar('${esc(c.p)}','${c.uid}','${esc(c.motivo)}')">💵 Cobrar</button>
+        <button class="btn mas" title="Más" onclick="masCita('${c.uid}')">⋯</button></div></div>`;
+  }
+  h += `<button class="btn pri ancho" onclick="nuevaCita()">＋ Nueva cita</button>`;
+  return h;
+}
+function moverDia(n) { dia = N.sumarDias(dia, n); pintar(); }
+function estadoCita(uid, nuevo) { if (intentar(() => N.cambiarEstado(est, uid, nuevo))) { cerrar(); pintar(); toast(`✔ ${nuevo}`); } }
+function masCita(uid) {
+  const c = N.citas(est)[uid], p = N.pacientes(est)[c.p] || {};
+  const wa = N.telWhatsapp(p.tel);
+  abrir(`<h3>${esc(p.nombre)}</h3><div class="gris">${c.fh.slice(0, 10) === N.hoy() ? "Hoy" : N.fechaMx(c.fh)} ${c.fh.slice(11)} · ${esc(c.motivo)} · ${esc(c.estado)}</div>
+    <button class="btn ancho" onclick="estadoCita('${uid}','Confirmada')">📞 Confirmó</button>
+    <button class="btn ancho" onclick="estadoCita('${uid}','Atendida')">✅ Ya pasó (atendida)</button>
+    <button class="btn ancho" onclick="nuevaCita('${uid}')">🗓️ Cambiar fecha u hora</button>
+    ${wa ? `<a class="btn ancho" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(recordatorio(c, p))}">💬 WhatsApp al paciente</a>` : ""}
+    <button class="btn ancho" onclick="contacto('${esc(c.p)}')">✏️ Celular o correo</button>
+    <button class="btn ancho peligro" onclick="estadoCita('${uid}','No llegó')">No llegó</button>
+    <button class="btn ancho peligro" onclick="if(confirm('¿Cancelar esta cita?'))estadoCita('${uid}','Cancelada')">Cancelar la cita</button>
+    <button class="btn ancho" onclick="cerrar()">Cerrar</button>`);
+}
+function recordatorio(c, p) {
+  const nu = hoja().nu || {}, nombre = (p.nombre || "").split(" ")[0];
+  return `Hola ${nombre}, le recordamos su cita de nutrición${nu.n ? " con " + nu.n : ""} el ${diaLargo(c.fh.slice(0, 10)).toLowerCase()} a las ${c.fh.slice(11)}.${nu.dom ? " " + nu.dom + "." : ""} Por favor confírmenos su asistencia.`;
+}
+
+// ------------------------------------------------------------------ elegir paciente (dentro de una ventana)
+function selectorPaciente(sel) {
+  return `<label>Paciente</label><input id="bp" placeholder="Buscar por nombre, expediente o teléfono" oninput="listaSel()">
+    <div class="lista-p" id="lp"></div><input type="hidden" id="pc" value="${esc(sel || "")}">
+    <button class="btn" style="margin-top:6px" onclick="altaRapida()">＋ Paciente nuevo</button>`;
+}
+function listaSel() {
+  const t = $("#bp").value, sel = $("#pc").value;
+  const res = N.buscar(est, t, 40);
+  $("#lp").innerHTML = res.map(p => `<div class="${p.clave === sel ? "sel" : ""}" onclick="elegirP('${esc(p.clave)}')">${esc(p.nombre)}
+     <span class="gris">${p.folio ? "· " + esc(p.folio) : "· nuevo"}${p.tel ? " · " + esc(p.tel) : ""}</span></div>`).join("") ||
+     `<div class="gris">No hay coincidencias.</div>`;
+}
+function elegirP(clave) { $("#pc").value = clave; const p = N.pacientes(est)[clave]; $("#bp").value = p ? p.nombre : ""; listaSel(); }
+function altaRapida() {
+  const nombre = prompt("Nombre completo del paciente nuevo:", $("#bp").value || "");
+  if (!nombre) return;
+  const tel = prompt("Celular (10 dígitos, opcional):", "") || "";
+  let clave;
+  if (intentar(() => { clave = N.nuevoPaciente(est, nombre, "", "", tel, ""); })) { elegirP(clave); toast("✔ Paciente nuevo"); }
+}
+
+// ------------------------------------------------------------------ cita nueva o cambio
+function nuevaCita(uid, claveP) {
+  const c = uid ? N.citas(est)[uid] : null;
+  const fecha = c ? c.fh.slice(0, 10) : (dia >= N.hoy() ? dia : N.hoy());
+  const hora = c ? c.fh.slice(11) : "10:00";
+  abrir(`<h3>${c ? "Cambiar la cita" : "Nueva cita"}</h3>
+    ${c ? `<div class="gris">${esc((N.pacientes(est)[c.p] || {}).nombre)}</div><input type="hidden" id="pc" value="${esc(c.p)}">` : selectorPaciente(claveP)}
+    <div class="dos"><div><label>Fecha</label><input type="date" id="cf" value="${fecha}"></div>
+    <div><label>Hora</label><input type="time" id="ch" step="300" value="${hora}"></div></div>
+    <div class="dos"><div><label>Duración</label><select id="cd">${opciones(N.DURACIONES.map(String), String(c ? c.dur : 30))}</select></div>
+    <div><label>Motivo</label><select id="cm">${opciones(motivos(), c ? c.motivo : (claveP ? "Subsecuente" : "Primera vez"))}</select></div></div>
+    <div id="cruce"></div>
+    <button class="btn pri ancho" onclick="guardarCita(${uid ? `'${uid}'` : "null"})">Guardar cita</button>
+    <button class="btn ancho" onclick="cerrar()">Cancelar</button>`);
+  if (!c) { if (claveP) elegirP(claveP); else listaSel(); }
+}
+function guardarCita(uid) {
+  const fh = `${$("#cf").value} ${$("#ch").value}`, dur = $("#cd").value;
+  if (!$("#pc").value) { alerta("Elija al paciente."); return; }
+  try {
+    const cr = N.cruces(est, fh, dur, uid);
+    if (cr.length && !confirm(`A esa hora ya está: ${cr.map(x => x.fh.slice(11) + " " + x.paciente.nombre).join(", ")}. ¿Agendar de todos modos?`)) return;
+  } catch (e) { alerta("Revise la fecha y la hora."); return; }
+  if (intentar(() => N.guardarCita(est, $("#pc").value, fh, dur, $("#cm").value, uid))) {
+    cerrar(); dia = fh.slice(0, 10); vista = "hoy"; pintar(); toast("✔ Cita guardada");
+  }
+}
+
+// ------------------------------------------------------------------ medir
+function medir(clave) {
+  const p = N.pacientes(est)[clave] || {};
+  const campos = N.CAMPOS_MEDIDA.map(([k, n, u]) => `<div><label>${n} (${u})</label><input id="m_${k}" ${k === "pa" ? 'placeholder="120/80"' : 'inputmode="decimal"'}
+      ${k === "ta" && p.talla ? `value="${p.talla}"` : ""}></div>`).join("");
+  abrir(`<h3>⚖️ Peso y medidas</h3><div class="gris">${esc(p.nombre)}${p.peso ? ` · último peso ${p.peso} kg` : ""}</div>
+    <div class="dos">${campos}</div><div id="imc" class="gris" style="margin-top:8px"></div>
+    <label>Notas</label><input id="m_no" placeholder="Opcional">
+    <button class="btn pri ancho" onclick="guardarMedidas('${esc(clave)}')">Guardar medidas</button>
+    <button class="btn ancho" onclick="cerrar()">Cancelar</button>`);
+  const calc = () => { let t = N.numero($("#m_ta").value); if (t && t > 3) t /= 100; const i = N.imc(N.numero($("#m_pe").value), t);
+    $("#imc").textContent = i ? `IMC: ${i}` : ""; };
+  $("#m_pe").oninput = calc; $("#m_ta").oninput = calc; $("#m_pe").focus();
+}
+function guardarMedidas(clave) {
+  const v = {}; for (const [k] of N.CAMPOS_MEDIDA) v[k] = $("#m_" + k).value;
+  if (intentar(() => N.guardarMedidas(est, clave, v, $("#m_no").value))) { cerrar(); pintar(); toast("✔ Medidas guardadas"); }
+}
+
+// ------------------------------------------------------------------ cobrar
+function cobrar(clave, citaUid, motivo) {
+  const ta = tarifas();
+  const sugerida = ta.find(t => N.sinAcentos(t[0]).includes(N.sinAcentos(motivo || "").split(" ")[0] || "@@")) || ta[0] || ["Consulta", 0];
+  abrir(`<h3>💵 Cobrar</h3>${clave ? `<div class="gris">${esc((N.pacientes(est)[clave] || {}).nombre)}</div><input type="hidden" id="pc" value="${esc(clave)}">`
+      : selectorPaciente("") + `<label>…o nombre de quien paga (sin expediente)</label><input id="cn">`}
+    <label>Concepto</label><input id="cc" list="lt" value="${esc(sugerida[0])}" oninput="precio()">
+    <datalist id="lt">${ta.map(t => `<option value="${esc(t[0])}">`).join("")}</datalist>
+    <div class="dos"><div><label>Monto ($)</label><input id="cmo" inputmode="decimal" value="${sugerida[1] || ""}"></div>
+    <div><label>Forma de pago</label><select id="cfp">${opciones(formas(), formas()[0])}</select></div></div>
+    <div id="letra" class="gris" style="margin-top:6px"></div>
+    <label>Notas</label><input id="cno" placeholder="Opcional (referencia de la transferencia, etc.)">
+    <button class="btn ok ancho" onclick="guardarCobro('${citaUid || ""}')">Cobrar y hacer recibo</button>
+    <button class="btn ancho" onclick="cerrar()">Cancelar</button>`);
+  const letra = () => { const m = N.numero($("#cmo").value); $("#letra").textContent = m ? N.montoEnLetra(m) : ""; };
+  $("#cmo").oninput = letra; letra();
+  if (!clave) listaSel();
+}
+function precio() { const t = tarifas().find(x => x[0] === $("#cc").value); if (t && t[1]) { $("#cmo").value = t[1]; $("#cmo").oninput(); } }
+function guardarCobro(citaUid) {
+  let ev;
+  const nombre = $("#cn") ? $("#cn").value : "";
+  if (intentar(() => { ev = N.cobrar(est, $("#cc").value, $("#cmo").value, $("#cfp").value, $("#pc").value, nombre, citaUid, $("#cno").value); })) {
+    cerrar(); pintar(); verRecibo(ev.r);
+  }
+}
+function verRecibo(folio) {
+  const r = N.recibos(est).find(x => x.folio === folio); if (!r) return;
+  const nu = hoja().nu || {}, p = N.pacientes(est)[r.clave] || {}, wa = N.telWhatsapp(p.tel);
+  $("#recibo").innerHTML = `<div class="rec"><span class="folio">Recibo ${esc(r.folio)}</span><h2>${esc(nu.n || "Consultorio de nutrición")}</h2>
+    <div class="gris">${esc(nu.e || "")}${nu.dom ? "<br>" + esc(nu.dom) : ""}${nu.tel ? "<br>Tel. " + esc(nu.tel) : ""}</div>
+    ${r.cancelado ? `<p><span class="sello">CANCELADO</span> ${esc(r.motivo_cancelacion)}</p>` : ""}
+    <div class="linea"><b>Fecha:</b> ${N.fechaMx(r.fecha)} ${r.hora}</div>
+    <div class="linea"><b>Recibimos de:</b> ${esc(r.nombre)}</div>
+    <div class="linea"><b>La cantidad de:</b> ${N.dinero(r.monto)} (${N.montoEnLetra(r.monto)})</div>
+    <div class="linea"><b>Por concepto de:</b> ${esc(r.concepto)}</div>
+    <div class="linea"><b>Forma de pago:</b> ${esc(r.forma)}${r.notas ? " · " + esc(r.notas) : ""}</div>
+    <div class="firma">Recibió: ${esc(est.nombre || "Recepción")}</div>
+    <p class="gris" style="text-align:center;margin-top:16px">Este recibo no es un comprobante fiscal.<br>Recepción Nutricional · Bonmen Systems</p></div>
+    <div class="noimp" style="margin-top:12px"><button class="btn pri ancho" onclick="window.print()">🖨️ Imprimir o guardar PDF</button>
+    ${wa ? `<a class="btn ancho" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(N.textoRecibo(est, r.folio))}">💬 Mandar por WhatsApp</a>` : ""}
+    <button class="btn ancho" onclick="compartir(N.textoRecibo(est,'${r.folio}'))">📤 Compartir el recibo</button>
+    ${r.cancelado ? "" : `<button class="btn ancho peligro" onclick="cancelarRecibo('${r.folio}')">Cancelar este recibo</button>`}
+    <button class="btn ancho" onclick="cerrarRecibo()">Cerrar</button></div>`;
+  abrir($("#recibo").innerHTML);
+}
+function cerrarRecibo() { cerrar(); }
+function cancelarRecibo(folio) {
+  const mt = prompt(`¿Por qué se cancela el recibo ${folio}?`); if (!mt) return;
+  if (intentar(() => N.cancelarRecibo(est, folio, mt))) { cerrar(); pintar(); toast("Recibo cancelado"); }
+}
+async function compartir(texto) {
+  if (navigator.share) { try { await navigator.share({text: texto}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(texto); toast("✔ Copiado"); } catch (e) { prompt("Copie el texto:", texto); }
+}
+
+// ------------------------------------------------------------------ PACIENTES
+let textoBusq = "";
+function pintarPacientes() {
+  const res = N.buscar(est, textoBusq, 80);
+  let h = `<input id="busq" placeholder="🔎 Buscar por nombre, expediente o teléfono" value="${esc(textoBusq)}" oninput="textoBusq=this.value;pintarLista()">
+           <button class="btn pri ancho" onclick="formPaciente()">＋ Paciente nuevo</button><div id="lpac" style="margin-top:10px"></div>`;
+  setTimeout(pintarLista, 0);
+  return h;
+}
+function pintarLista() {
+  const res = N.buscar(est, textoBusq, 80);
+  $("#lpac").innerHTML = res.length ? res.map(p => `<div class="tarjeta" onclick="fichaP('${esc(p.clave)}')"><div class="nombre">${esc(p.nombre)}${p.nuevo ? " 🆕" : ""}</div>
+     <div class="gris">${p.folio ? "Exp. " + esc(p.folio) : "Nuevo (aún sin expediente)"}${p.tel ? " · 📱 " + esc(p.tel) : ""}${p.fn ? " · " + edad(p.fn) : ""}</div></div>`).join("")
+     : `<div class="vacio">${est.hoja ? "Sin coincidencias." : "Cargue la hoja del nutriólogo para ver a los pacientes."}</div>`;
+}
+function fichaP(clave) {
+  const p = N.pacientes(est)[clave]; if (!p) return;
+  const proximas = Object.values(N.citas(est)).filter(c => c.p === clave && c.fh >= N.ahora().slice(0, 10)).sort((a, b) => a.fh.localeCompare(b.fh));
+  const wa = N.telWhatsapp(p.tel);
+  abrir(`<h3>${esc(p.nombre)}</h3><div class="gris">${p.folio ? "Expediente " + esc(p.folio) : "Paciente nuevo"}${p.sexo ? " · " + esc(p.sexo) : ""}${p.fn ? " · " + esc(p.fn) + " (" + edad(p.fn) + ")" : ""}</div>
+    <p>📱 ${esc(p.tel || "sin celular")}<br>📧 ${esc(p.email || "sin correo")}${p.peso ? `<br>⚖️ Último peso: ${p.peso} kg${p.talla ? " · talla " + p.talla + " m" : ""}` : ""}</p>
+    ${proximas.length ? "<b>Próximas citas</b><br>" + proximas.map(c => `${N.fechaMx(c.fh)} ${c.fh.slice(11)} · ${esc(c.estado)}`).join("<br>") : ""}
+    <button class="btn pri ancho" onclick="nuevaCita(null,'${esc(clave)}')">🗓️ Nueva cita</button>
+    <button class="btn ancho" onclick="medir('${esc(clave)}')">⚖️ Peso y medidas</button>
+    <button class="btn ancho" onclick="cobrar('${esc(clave)}','','')">💵 Cobrar</button>
+    ${wa ? `<a class="btn ancho" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/${wa}">💬 WhatsApp</a>` : ""}
+    <button class="btn ancho" onclick="contacto('${esc(clave)}')">✏️ Celular o correo</button>
+    <button class="btn ancho" onclick="cerrar()">Cerrar</button>`);
+}
+function formPaciente() {
+  abrir(`<h3>Paciente nuevo</h3><div class="gris">Sólo datos generales. El nutriólogo completa el expediente en consulta.</div>
+    <label>Nombre completo</label><input id="pn_n" autocomplete="off">
+    <div class="dos"><div><label>Sexo</label><select id="pn_s"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+    <div><label>Fecha de nacimiento</label><input id="pn_f" placeholder="dd/mm/aaaa" inputmode="numeric"></div></div>
+    <label>Celular</label><input id="pn_t" inputmode="tel"><label>Correo</label><input id="pn_e" type="email">
+    <button class="btn pri ancho" onclick="guardarPaciente(false)">Guardar</button>
+    <button class="btn ancho" onclick="guardarPaciente(true)">Guardar y agendar cita</button>
+    <button class="btn ancho" onclick="cerrar()">Cancelar</button>`);
+  $("#pn_n").focus();
+}
+function guardarPaciente(agendar) {
+  let clave;
+  if (intentar(() => { clave = N.nuevoPaciente(est, $("#pn_n").value, $("#pn_s").value, $("#pn_f").value.trim(), $("#pn_t").value, $("#pn_e").value); })) {
+    cerrar(); toast("✔ Paciente nuevo"); if (agendar) nuevaCita(null, clave); else pintar();
+  }
+}
+function contacto(clave) {
+  const p = N.pacientes(est)[clave] || {};
+  abrir(`<h3>Celular o correo</h3><div class="gris">${esc(p.nombre)}</div><label>Celular</label><input id="ct_t" inputmode="tel" value="${esc(p.tel)}">
+    <label>Correo</label><input id="ct_e" type="email" value="${esc(p.email)}">
+    <button class="btn pri ancho" onclick="if(intentar(()=>N.actualizarContacto(est,'${esc(clave)}',$('#ct_t').value,$('#ct_e').value))){cerrar();pintar();toast('✔ Guardado')}">Guardar</button>
+    <button class="btn ancho" onclick="cerrar()">Cancelar</button>`);
+}
+
+// ------------------------------------------------------------------ COBROS
+function pintarCobros() {
+  const lista = N.recibos(est, diaCobros), [tot, total] = N.corte(est, diaCobros);
+  let h = `<div class="dia"><button class="btn" onclick="diaCobros=N.sumarDias(diaCobros,-1);pintar()">◀</button><h2>${diaLargo(diaCobros)}</h2>
+     <button class="btn" onclick="diaCobros=N.sumarDias(diaCobros,1);pintar()">▶</button></div>
+     <div class="tarjeta"><b>Corte de caja</b><table>${Object.entries(tot).map(([f, m]) => `<tr><td>${esc(f)}</td><td class="der">${N.dinero(m)}</td></tr>`).join("")}
+     <tr><td><b>Total</b></td><td class="der">${N.dinero(total)}</td></tr></table>
+     <button class="btn ancho" onclick="compartir(textoCorte())">📤 Compartir el corte</button></div>
+     <button class="btn ok ancho" onclick="cobrar('','','')">＋ Cobro sin cita</button><br><br>`;
+  h += lista.length ? lista.map(r => `<div class="tarjeta" onclick="verRecibo('${r.folio}')"><div class="fila entre"><b>${esc(r.folio)}</b>
+       <b>${r.cancelado ? `<s>${N.dinero(r.monto)}</s>` : N.dinero(r.monto)}</b></div>
+       <div class="gris">${r.hora} · ${esc(r.nombre)} · ${esc(r.concepto)} · ${esc(r.forma)}${r.cancelado ? " · <b style='color:var(--red)'>CANCELADO</b>" : ""}</div></div>`).join("")
+     : `<div class="vacio">Sin cobros este día.</div>`;
+  return h;
+}
+function textoCorte() {
+  const [tot, total] = N.corte(est, diaCobros), lista = N.recibos(est, diaCobros);
+  return [`*Corte de caja ${N.fechaMx(diaCobros)}* — ${est.nombre || "Recepción"}`, ...Object.entries(tot).map(([f, m]) => `${f}: ${N.dinero(m)}`),
+          `*Total: ${N.dinero(total)}*`, `Recibos: ${lista.filter(r => !r.cancelado).length}` +
+          (lista.some(r => r.cancelado) ? ` (cancelados: ${lista.filter(r => r.cancelado).map(r => r.folio).join(", ")})` : "")].join("\n");
+}
+
+// ------------------------------------------------------------------ ENVIAR / CARGAR HOJA
+function pintarEnviar() {
+  const pend = N.pendientes(est), nu = hoja().nu || {};
+  const nombres = {es: "cambios de cita", ct: "citas nuevas o movidas", pn: "pacientes nuevos", md: "mediciones", cb: "cobros", cx: "recibos cancelados", dp: "contactos"};
+  const cuenta = {}; for (const e of pend) cuenta[e.t] = (cuenta[e.t] || 0) + 1;
+  let h = `<div class="tarjeta"><b>📤 Mandar al nutriólogo</b><p class="gris">${pend.length ? `${pend.length} movimiento(s) por mandar: ` +
+      Object.entries(cuenta).map(([t, n]) => `${n} ${nombres[t]}`).join(", ") : "No hay movimientos nuevos. Todo lo anterior ya lo tiene el nutriólogo."}</p>
+      ${pend.length ? `${nu.tel ? `<button class="btn ok ancho" onclick="mandar('wa')">💬 WhatsApp al consultorio (${esc(nu.tel)})</button>` : ""}
+      <button class="btn ancho" onclick="mandar('compartir')">📤 Compartir (WhatsApp, correo…)</button>
+      ${nu.mail ? `<button class="btn ancho" onclick="mandar('correo')">📧 Correo (${esc(nu.mail)})</button>` : ""}
+      <button class="btn ancho" onclick="mandar('copiar')">📋 Copiar el código</button>
+      <p class="gris">El nutriólogo lo pega en Consultorio Nutricional → Recepción → «Recibir de recepción». Mandarlo dos veces no duplica nada.</p>` : ""}</div>
+    <div class="tarjeta"><b>📥 Hoja del nutriólogo</b><p class="gris">${est.hoja ? `Cargada: ${N.fechaMx(hoja().de)} al ${N.fechaMx(hoja().a)}, hecha el ${esc(hoja().g)}.` : "Aún no hay hoja."}
+      Lo normal es abrir el enlace que le manda el nutriólogo. Si se abrió en otro navegador, péguelo aquí:</p>
+      <textarea id="txh" rows="3" placeholder="Pegue aquí el enlace"></textarea>
+      <button class="btn pri ancho" onclick="hojaDelEnlace($('#txh').value)">Cargar la hoja</button></div>`;
+  return h;
+}
+async function mandar(como) {
+  const msg = await N.mensajeRegreso(est), nu = hoja().nu || {};
+  if (como === "wa") window.open(`https://wa.me/${N.telWhatsapp(nu.tel)}?text=${encodeURIComponent(msg)}`, "_blank");
+  else if (como === "correo") location.href = `mailto:${nu.mail}?subject=${encodeURIComponent("Movimientos de recepción")}&body=${encodeURIComponent(msg)}`;
+  else if (como === "copiar") { try { await navigator.clipboard.writeText(msg); toast("✔ Copiado"); } catch (e) { prompt("Copie el texto:", msg); } }
+  else compartir(msg);
+}
+
+// ------------------------------------------------------------------ AJUSTES
+function pintarAjustes() {
+  const nu = hoja().nu || {};
+  return `<div class="tarjeta"><b>Esta recepción</b>
+      <label>Nombre (aparece en los recibos y en lo que manda)</label><input id="aj_n" value="${esc(est.nombre)}">
+      <label>Serie de los recibos (letra)</label><input id="aj_s" maxlength="2" value="${esc(est.serie)}">
+      <p class="gris">Siguiente recibo: ${esc(est.serie)}-${String(est.sig_recibo).padStart(5, "0")} · ID de este celular: <b>${esc(est.dev)}</b><br>
+      Si hay dos recepciones, use una letra distinta en cada una.</p>
+      <button class="btn pri ancho" onclick="guardarAjustes()">Guardar</button></div>
+    <div class="tarjeta"><b>Consultorio</b><p class="gris">${esc(nu.n || "Sin hoja cargada")}${nu.e ? "<br>" + esc(nu.e) : ""}${nu.dom ? "<br>" + esc(nu.dom) : ""}
+      ${nu.tel ? "<br>Tel. " + esc(nu.tel) : ""}${nu.lic ? "<br>Programa licenciado a: " + esc(nu.lic) : ""}</p>
+      <p class="gris">Las tarifas, formas de pago y motivos de cita se cambian en el programa del nutriólogo (Recepción → Ajustes) y llegan con la siguiente hoja.</p></div>
+    <div class="tarjeta"><b>Privacidad</b><p class="gris">Los datos viven sólo en este celular y viajan dentro de los enlaces y códigos;
+      no pasan por ningún servidor de Bonmen Systems. Si el celular se comparte, bloquéelo con contraseña.</p>
+      <button class="btn ancho peligro" onclick="borrarTodo()">Borrar todos los datos de este celular</button></div>
+    <div class="pie">Recepción Nutricional v1.0 · © ${new Date().getFullYear()} Bonmen Systems. Todos los derechos reservados.<br>
+      Propiedad de Bonmen Systems: prohibida su copia, modificación o distribución sin autorización.<br>julio@bonmensystems.com · 81 1682 5530</div>`;
+}
+function guardarAjustes() {
+  est.nombre = $("#aj_n").value.trim() || "Recepción";
+  const s = N.letrasSerie($("#aj_s").value);
+  if (s !== est.serie && est.archivo.some(e => e.t === "cb") && !confirm("Los recibos nuevos usarán la serie " + s + ". ¿Seguro?")) return;
+  if (s !== est.serie) { est.serie = s; est.sig_recibo = 1 + Math.max(0, ...est.archivo.filter(e => e.t === "cb" && e.r.startsWith(s + "-")).map(e => +e.r.split("-")[1])); }
+  guardar(); colores(); pintar(); toast("✔ Guardado");
+}
+function borrarTodo() {
+  const pend = N.pendientes(est).length;
+  if (!confirm(pend ? `Hay ${pend} movimiento(s) SIN MANDAR al nutriólogo y se perderán. ¿Borrar todo?` : "¿Borrar todos los datos de este celular?")) return;
+  if (pend && prompt('Escriba BORRAR para confirmar') !== "BORRAR") return;
+  localStorage.removeItem(LLAVE); cargar(); guardar(); colores(); vista = "hoy"; pintar();
+}
+
+// ------------------------------------------------------------------ armar la pantalla
+function pintar() {
+  const f = {hoy: pintarHoy, pacientes: pintarPacientes, cobros: pintarCobros, enviar: pintarEnviar, ajustes: pintarAjustes}[vista];
+  $("#vista").innerHTML = f();
+  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("activo", b.dataset.v === vista));
+  const n = N.pendientes(est).length;
+  $("#globo").innerHTML = n ? `<span class="globo">${n}</span>` : "";
+}
+document.querySelectorAll("#menu button").forEach(b => b.onclick = () => { vista = b.dataset.v; pintar(); window.scrollTo(0, 0); });
+setInterval(() => { if (vista === "hoy" && $("#capa").style.display !== "flex") pintar(); }, 60000);   // minutos de espera
+
+function revisarEnlace() {
+  if (!/[#&]r=/.test(location.hash)) return;
+  const h = location.hash;
+  history.replaceState(null, "", location.pathname);      // que el enlace con datos no quede en el historial
+  hojaDelEnlace(h);
+}
+window.addEventListener("hashchange", revisarEnlace);       // la app ya estaba abierta y llega otro enlace
+cargar(); colores(); pintar(); revisarEnlace();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
